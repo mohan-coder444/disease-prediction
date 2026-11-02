@@ -1,0 +1,12 @@
+# models are generated artefacts, not source
+models/*.h5
+models/*.png
+backend/app.db
+backend/uploads/
+backend/logs/
+logs/
+__pycache__/
+*.pyc
+.venv/
+kidney_dl.log
+.pytest_cache/

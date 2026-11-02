@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All-in-One Disease Prediction — Diagnostic Console</title>
+  <meta name="description" content="Router CNN + specialist CNNs for brain MRI, bone X-ray, chest X-ray and kidney CT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <circle cx="20" cy="20" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M20 1v9M20 30v9M1 20h9M30 20h9" stroke="currentColor" stroke-width="1.4" />
+        </svg>
+        <div>
+          <span class="eyebrow">Diagnostic console · v1.0</span>
+          <h1>All-in-One <span>Disease Prediction</span></h1>
+        </div>
+      </div>
+      <div class="readiness" id="readiness" aria-label="Model readiness">
+        <span class="readiness-label">Models</span>
+        <div class="dots" id="modelDots"></div>
+        <span class="readiness-count" id="modelCount">checking…</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel input-panel" aria-labelledby="inputTitle">
+        <div class="panel-head">
+          <h2 class="eyebrow" id="inputTitle">01 — Input</h2>
+          <span class="chip" id="fileMeta">No scan</span>
+        </div>
+
+        <div class="lightbox" id="dropzone" role="button" tabindex="0"
+             aria-label="Drop a scan here or press Enter to browse files">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden />
+          <span class="reg tl" aria-hidden="true"></span>
+          <span class="reg tr" aria-hidden="true"></span>
+          <span class="reg bl" aria-hidden="true"></span>
+          <span class="reg br" aria-hidden="true"></span>
+          <img id="preview" alt="Selected scan preview" hidden />
+          <div class="sweep" id="sweep" hidden aria-hidden="true"></div>
+          <div class="drop-prompt" id="dropPrompt">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="7" y="7" width="34" height="34" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" />
+              <path d="M24 16v16M16 24h16" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            <p>Drop a scan here</p>
+            <span>or click to browse — MRI, X-ray, CT</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <span class="field-label">Routing</span>
+            <div class="segmented" id="organPicker" role="group" aria-label="Organ routing">
+              <button type="button" class="seg is-active" data-organ="auto">Auto</button>
+              <button type="button" class="seg" data-organ="brain">Brain</button>
+              <button type="button" class="seg" data-organ="bone">Bone</button>
+              <button type="button" class="seg" data-organ="chest">Chest</button>
+              <button type="button" class="seg" data-organ="kidney">Kidney</button>
+            </div>
+          </div>
+          <button type="button" class="primary" id="analyze" disabled>
+            <span>Analyze scan</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+          </button>
+        </div>
+        <p class="hint" id="hint">Auto routes the image to an organ, then hands it to that organ's specialist model.</p>
+      </section>
+
+      <section class="panel readout-panel" aria-labelledby="readoutTitle" aria-live="polite">
+        <div class="panel-head">
+          <h2 class="eyebrow" id="readoutTitle">02 — Readout</h2>
+          <span class="chip" id="latency">—</span>
+        </div>
+
+        <div class="empty-result" id="emptyResult">
+          <p class="idle-verdict">Awaiting scan</p>
+          <p class="muted">Load an image and run analysis. The organ router reports first; the specialist reports the pathology.</p>
+          <div class="legend">
+            <span><i class="dot teal"></i> no finding</span>
+            <span><i class="dot clay"></i> finding detected</span>
+            <span><i class="dot steel"></i> model confidence</span>
+          </div>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <div class="organ-line">
+            <span class="organ-name" id="organName">—</span>
+            <span class="modality" id="modality">—</span>
+          </div>
+          <h3 class="verdict" id="verdict">—</h3>
+          <p class="verdict-note" id="verdictNote"></p>
+
+          <div class="confidence">
+            <div class="confidence-head">
+              <span>Specialist confidence</span>
+              <strong id="confidenceValue">—</strong>
+            </div>
+            <div class="meter"><i id="confidenceBar"></i></div>
+          </div>
+
+          <div class="routing" id="routing"></div>
+
+          <div class="prob-table" id="probTable"></div>
+
+          <p class="disclaimer">Research prototype trained from scratch on public data. Not a medical device.</p>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel history-panel" aria-labelledby="historyTitle">
+      <div class="panel-head">
+        <h2 class="eyebrow" id="historyTitle">03 — Recent analyses</h2>
+        <button type="button" class="ghost" id="clearHistory">Clear history</button>
+      </div>
+      <div class="history" id="history">
+        <p class="muted">No analyses yet.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Router 52×52 · Specialists 224×224 · trained from scratch</span>
+      <a href="/docs" target="_blank" rel="noopener">API docs</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
