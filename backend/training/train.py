@@ -59,7 +59,9 @@ def train_model(
 
     n_classes = len(config.label_names(name))
     input_size = INPUT_SIZE[name]
-    train_ds = make_dataset(splits["train"], input_size, batch_size, training=True)
+    light_aug = name == "bone_fracture"
+    train_ds = make_dataset(splits["train"], input_size, batch_size, training=True,
+                            light_aug=light_aug)
     val_ds = make_dataset(splits["val"], input_size, batch_size, training=False)
 
     model = build_model(name)
@@ -113,6 +115,7 @@ def train_model(
         "epochs_run": len(history.history.get("loss", [])),
         "batch_size": batch_size,
         "learning_rate": learning_rate,
+        "params": int(model.count_params()),
         "class_weights": weights,
         "dataset": {k: len(v) for k, v in splits.items()},
         "best_val_accuracy": round(float(best), 6),

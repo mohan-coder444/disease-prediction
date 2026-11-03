@@ -72,7 +72,16 @@ def load_manifest(model_name: str) -> dict[str, list[tuple[str, int]]]:
     return splits
 
 
-def _augmenter() -> keras.Sequential:
+def _augmenter(light: bool = False) -> keras.Sequential:
+    if light:
+        # Micro-fractures vanish under rotation/zoom; flip and mild contrast only.
+        return keras.Sequential(
+            [
+                layers.RandomFlip("horizontal"),
+                layers.RandomContrast(0.05),
+            ],
+            name="augment_light",
+        )
     return keras.Sequential(
         [
             layers.RandomFlip("horizontal"),
@@ -91,6 +100,7 @@ def make_dataset(
     training: bool = False,
     shuffle_buffer: int = 2048,
     seed: int = 1337,
+    light_aug: bool = False,
 ) -> tf.data.Dataset:
     """Decode JPEGs at ``input_size``; augment only for training batches."""
     if not records:
@@ -104,7 +114,7 @@ def make_dataset(
         ds = ds.shuffle(min(len(records), shuffle_buffer), seed=seed, reshuffle_each_iteration=True)
     ds = ds.repeat() if training else ds
 
-    augment = _augmenter()
+    augment = _augmenter(light_aug)
 
     def load(path, label):
         raw = tf.io.read_file(path)

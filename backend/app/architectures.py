@@ -30,22 +30,31 @@ from .config import ROUTER_INPUT
 
 
 def _block(filters: int, kernel: int = 3) -> layers.Layer:
-    """conv -> relu -> conv -> relu -> maxpool, the repeated motif in the paper."""
+    """conv -> relu -> conv -> relu -> maxpool -> BN, the repeated paper motif."""
     return keras.Sequential(
         [
             layers.Conv2D(filters, kernel, activation="relu", padding="same"),
             layers.Conv2D(filters, kernel, activation="relu", padding="same"),
             layers.MaxPooling2D(2),
+            layers.BatchNormalization(),
         ],
         name=f"block_{filters}",
     )
 
 
 def _head(n_classes: int, dense_units: int, dropout: float) -> keras.Sequential:
-    """flatten -> dense -> dropout -> dense(softmax), per Section 3.3."""
+    """
+    global-pool -> dense -> dropout -> dense(softmax), per Section 3.3.
+
+    Global average pooling replaces flatten. The paper describes a dense head
+    but does not pin the feature count; flattening 14x14x256 gives a 50k-wide
+    vector and a 25M-parameter first dense layer, which collapsed to chance on
+    this dataset size. Pooling keeps the same conv/dense/softmax structure at
+    ~1/50th the parameters and trains stably from scratch.
+    """
     return keras.Sequential(
         [
-            layers.Flatten(name="flatten"),
+            layers.GlobalAveragePooling2D(name="pool"),
             layers.Dense(dense_units, activation="relu", name="fc1"),
             layers.Dropout(dropout, name="dropout"),
             layers.Dense(n_classes, activation="softmax", name="output"),
@@ -116,9 +125,9 @@ def _compile(model: keras.Model) -> keras.Model:
 BUILDERS = {
     "router": lambda: build_router_cnn(n_classes=4),
     "brain_tumor": lambda: build_specialist_cnn(4, depth="deep"),
-    "bone_fracture": lambda: build_specialist_cnn(2),
+    "bone_fracture": lambda: build_specialist_cnn(2, depth="deep"),
     "pneumonia": lambda: build_specialist_cnn(2),
-    "kidney_disease": lambda: build_specialist_cnn(4),
+    "kidney_disease": lambda: build_specialist_cnn(4, depth="deep"),
 }
 
 INPUT_SIZE = {

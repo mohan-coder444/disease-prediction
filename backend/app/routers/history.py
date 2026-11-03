@@ -18,7 +18,10 @@ def list_history(limit: int = 20, organ: str | None = None, db: Session = Depend
     if organ:
         query = query.filter(Prediction.organ == organ)
     rows = query.order_by(Prediction.id.desc()).limit(limit).all()
-    return {"items": [row.summary() for row in rows], "total": db.query(func.count(Prediction.id)).scalar()}
+    total_query = db.query(func.count(Prediction.id))
+    if organ:
+        total_query = total_query.filter(Prediction.organ == organ)
+    return {"items": [row.summary() for row in rows], "total": total_query.scalar()}
 
 
 @router.get("/stats")

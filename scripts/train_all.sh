@@ -23,7 +23,9 @@ EPOCHS="${DP_EPOCHS:-20}"
 BATCH="${DP_BATCH:-32}"
 
 for model in $MODELS; do
-  if [ -f "models/$model.h5" ] && [ "${FORCE:-0}" != "1" ]; then
+  # A model counts as done only when both the checkpoint and the completion
+  # metrics exist; a checkpoint without metrics is from an interrupted run.
+  if [ -f "models/$model.h5" ] && [ -f "models/${model}_metrics.json" ] && [ "${FORCE:-0}" != "1" ]; then
     echo "== $model: already trained (FORCE=1 to retrain) =="
     continue
   fi

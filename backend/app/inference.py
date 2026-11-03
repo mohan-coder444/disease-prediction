@@ -92,7 +92,7 @@ class Engine:
             canvas = Image.new("RGB", (side, side), (0, 0, 0))
             canvas.paste(image, ((side - w) // 2, (side - h) // 2))
             image = canvas
-        image = image.resize((size, size), Image.LANCZOS)
+        image = image.resize((size, size), Image.BILINEAR)
         return np.asarray(image, dtype=np.float32)[None, ...]
 
     def _probabilities(self, name: str, batch: np.ndarray) -> np.ndarray:
