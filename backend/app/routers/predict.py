@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from .. import config
-from ..db import Prediction, get_db
+from ..db import Prediction, get_db, iso_utc
 from ..inference import ENGINE, ModelNotReady
 
 router = APIRouter(prefix="/api", tags=["predict"])
@@ -54,4 +54,4 @@ async def predict(
     db.commit()
     db.refresh(row)
 
-    return {**result, "id": row.id, "created_at": row.created_at.isoformat(), "image_url": f"/api/history/{row.id}/image"}
+    return {**result, "id": row.id, "created_at": iso_utc(row.created_at), "image_url": f"/api/history/{row.id}/image"}

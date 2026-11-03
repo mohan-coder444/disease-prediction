@@ -280,15 +280,9 @@ async function loadHistory() {
         <img src="${item.image_url}" alt="" loading="lazy" />
         <span class="history-meta">
           <strong>${escapeHtml(item.prediction_label)}</strong>
-          <span>${escapeHtml(organLabel(item.organ))} · ${(item.confidence * 100).toFixed(0)}% · ${timeAgo(item.created_at)}</span>
+          <span>${escapeHtml(organLabel(item.organ))} · ${pct(item.confidence)} · ${timeAgo(item.created_at)}</span>
         </span>`;
-      card.addEventListener("click", () => {
-        els.preview.src = item.image_url;
-        els.preview.hidden = false;
-        els.dropPrompt.hidden = true;
-        renderResult(item);
-        els.latency.textContent = "recalled";
-      });
+      card.addEventListener("click", () => recall(item));
       els.history.appendChild(card);
     }
   } catch (error) {
@@ -296,9 +290,20 @@ async function loadHistory() {
   }
 }
 
+function recall(item) {
+  els.preview.src = item.image_url;
+  els.preview.hidden = false;
+  els.dropPrompt.hidden = true;
+  renderResult(item);
+  els.latency.textContent = "recalled";
+}
+
 function timeAgo(iso) {
   if (!iso) return "just now";
-  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  // The API returns naive UTC timestamps (SQLite drops the offset), so add "Z"
+  // when no timezone is present or the browser reads them as local time.
+  const hasZone = /[zZ]$|[+-]\d{2}:?\d{2}$/.test(iso);
+  const seconds = Math.floor((Date.now() - new Date(hasZone ? iso : `${iso}Z`).getTime()) / 1000);
   if (seconds < 60) return "just now";
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
@@ -323,4 +328,8 @@ els.clearHistory.addEventListener("click", async () => {
   await loadTaxonomy();
   await loadModels();
   await loadHistory();
+  // Deep link: /#latest opens the most recent saved analysis.
+  if (location.hash === "#latest" && state.history.length) {
+    recall(state.history[0]);
+  }
 })();

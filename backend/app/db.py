@@ -31,6 +31,15 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def iso_utc(value: datetime | None) -> str | None:
+    """Serialize as explicit UTC; SQLite returns naive datetimes without a zone."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 class Prediction(Base):
     __tablename__ = "predictions"
 
@@ -53,7 +62,7 @@ class Prediction(Base):
 
         return {
             "id": self.id,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "created_at": iso_utc(self.created_at),
             "filename": self.filename,
             "organ": self.organ,
             "model": self.model,

@@ -79,6 +79,8 @@ def evaluate_model(name: str) -> dict:
     plt.close(fig)
 
     payload = {
+        "classes": config.label_names(name),
+        "input_size": INPUT_SIZE[name],
         "test_accuracy": round(acc, 6),
         "test_macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 6),
         "test_weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=0)), 6),

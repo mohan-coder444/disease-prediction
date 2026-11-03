@@ -1,0 +1,70 @@
+{
+  "test_accuracy": 0.846277,
+  "test_macro_f1": 0.819063,
+  "test_weighted_f1": 0.852051,
+  "test_samples": 1249,
+  "per_class": {
+    "Cyst": {
+      "precision": 0.978723,
+      "recall": 0.61828,
+      "f1": 0.757825,
+      "support": 372
+    },
+    "Normal": {
+      "precision": 0.997835,
+      "recall": 0.905697,
+      "f1": 0.949537,
+      "support": 509
+    },
+    "Stone": {
+      "precision": 0.503623,
+      "recall": 1.0,
+      "f1": 0.66988,
+      "support": 139
+    },
+    "Tumor": {
+      "precision": 0.822464,
+      "recall": 0.991266,
+      "f1": 0.89901,
+      "support": 229
+    }
+  },
+  "confusion_matrix": [
+    [
+      230,
+      0,
+      130,
+      12
+    ],
+    [
+      4,
+      461,
+      7,
+      37
+    ],
+    [
+      0,
+      0,
+      139,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      227
+    ]
+  ],
+  "confusion_png": "kidney_disease_confusion.png",
+  "best_val_accuracy": 0.823672,
+  "epochs_run": 14,
+  "params": 1307812,
+  "note": "weights from best checkpoint; run interrupted after epoch 14/15",
+  "classes": [
+    "Cyst",
+    "Normal",
+    "Stone",
+    "Tumor"
+  ],
+  "input_size": 224
+}
