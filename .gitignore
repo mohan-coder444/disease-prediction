@@ -10,3 +10,4 @@ __pycache__/
 .venv/
 kidney_dl.log
 .pytest_cache/
+.vercel/

@@ -1,0 +1,15 @@
+.git
+.venv
+backend/.venv
+backend/app.db
+backend/uploads
+backend/logs
+logs
+__pycache__
+*.pyc
+.pytest_cache
+.vercel
+docs
+paper
+*.log
+*.bat

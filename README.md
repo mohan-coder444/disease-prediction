@@ -134,6 +134,19 @@ bash scripts/serve.sh        # http://localhost:8000
 
 From Windows the same venv can be reached through `wsl`; the frontend is served by FastAPI at `/`. API docs live at `/docs`.
 
+### Deployment (Vercel + Docker backend)
+
+Vercel serverless functions have a 250 MB unzipped bundle limit, which cannot fit `tensorflow==2.21.0` and the five `.h5` models. Instead:
+
+1. **Backend (Container host)** — deploy the included `Dockerfile` (Render, Railway, Fly.io, Google Cloud Run, or Hugging Face Spaces). It serves both the FastAPI API and the static UI on `$PORT` (default `8000`).
+2. **Frontend (Vercel)** — `vercel.json` serves `frontend/` as a static site. Once your backend container is live, add a `rewrites` rule in `vercel.json` so `/api/*` proxies to it and re-run `vercel --prod`:
+
+```json
+"rewrites": [
+  { "source": "/api/(.*)", "destination": "https://your-backend-host.example.com/api/$1" }
+]
+```
+
 ![Diagnostic console showing an auto-routed kidney CT analysis](docs/screenshot-latest.png)
 
 ### API
