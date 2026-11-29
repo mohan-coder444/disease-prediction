@@ -70,6 +70,28 @@ bash scripts/verify_env.sh            # prints TF version, GPU, packages
 source scripts/env.sh
 ```
 
+### Windows (no WSL, CPU inference)
+
+The trained models are included, so serving needs no dataset and no GPU. Install
+**Python 3.13** (TensorFlow 2.21 supports 3.10-3.13), then double-click:
+
+1. `setup_windows.bat` - creates `backend\.venv` and installs `backend\requirements.txt`
+2. `start_windows.bat` - serves on http://localhost:8000 and opens the browser
+
+Or manually, from the project root:
+
+```powershell
+cd backend
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+`.venv\Scripts\activate` only works **after** the venv has been created; running it
+in a fresh checkout fails with "module '.venv' could not be loaded". Always start
+the server from `backend\` so the `app` package is importable.
+
 ## Data
 
 ```bash
