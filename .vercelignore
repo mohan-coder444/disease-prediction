@@ -1,0 +1,11 @@
+.git
+.venv
+backend
+docs
+logs
+paper
+scripts
+*.bat
+*.log
+Dockerfile
+.dockerignore

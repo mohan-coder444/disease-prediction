@@ -11,3 +11,5 @@ __pycache__/
 kidney_dl.log
 .pytest_cache/
 .vercel/
+.vercel
+.env*
