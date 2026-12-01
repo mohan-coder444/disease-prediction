@@ -2,5 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "outputDirectory": "frontend"
+  "outputDirectory": "frontend",
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "https://disease-prediction-776250659182.us-central1.run.app/api"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "https://disease-prediction-776250659182.us-central1.run.app/api/$1"
+    }
+  ]
 }
